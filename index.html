@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MATTOP — Üye Kartı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@100;200;300;400&family=Nunito:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --navy-mid: #1a2e45;
+    --navy-light: #243b55;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f5f0e8;
+    --text-muted: rgba(245,240,232,0.55);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--cream);
+    font-family: 'Nunito', -apple-system, 'Helvetica Neue', sans-serif;
+    font-weight: 200;
+    overflow-x: hidden;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: 0.01em;
+  }
+
+  /* ── GEO BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(201,168,76,0.07) 0%, transparent 50%),
+      radial-gradient(circle at 85% 75%, rgba(201,168,76,0.05) 0%, transparent 45%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .geo-lines {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.04;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem 0 3rem;
+    position: relative;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 0.5px solid rgba(201,168,76,0.4);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2.5rem;
+    width: fit-content;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+
+  .hero-badge-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: pulse 2s ease infinite;
+  }
+
+  .hero-title {
+    font-family: 'Raleway', -apple-system, sans-serif;
+    font-size: clamp(3.5rem, 14vw, 5.5rem);
+    font-weight: 100;
+    letter-spacing: 0.08em;
+    line-height: 1.0;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.3rem;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.35s forwards;
+  }
+
+  .hero-title-accent {
+    color: var(--gold);
+    display: block;
+  }
+
+  .hero-subtitle {
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.45s forwards;
+  }
+
+  .hero-desc {
+    font-size: 15px;
+    line-height: 1.75;
+    color: rgba(245,240,232,0.75);
+    max-width: 340px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.55s forwards;
+  }
+
+  .hero-divider {
+    width: 48px;
+    height: 1px;
+    background: var(--gold);
+    margin: 2rem 0;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.65s forwards;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.75s forwards;
+  }
+
+  .stat-num {
+    font-family: 'Raleway', -apple-system, sans-serif;
+    font-size: 2.2rem;
+    font-weight: 300;
+    color: var(--gold-light);
+    line-height: 1;
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    opacity: 0;
+    animation: fadeUp 1s ease 1.2s forwards;
+  }
+
+  .scroll-line {
+    width: 32px;
+    height: 1px;
+    background: var(--text-muted);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scroll-line::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: var(--gold);
+    animation: scanLine 2s ease infinite 1.5s;
+  }
+
+  /* ── SECTION SHARED ── */
+  section {
+    padding: 5rem 0;
+    border-top: 0.5px solid rgba(245,240,232,0.08);
+  }
+
+  .section-tag {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.2rem;
+  }
+
+  .section-title {
+    font-family: 'Raleway', -apple-system, sans-serif;
+    font-size: clamp(2rem, 8vw, 2.8rem);
+    font-weight: 200;
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.01em;
+  }
+
+  .section-body {
+    font-size: 15px;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.7);
+  }
+
+  /* ── ABOUT ── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 2.5rem;
+  }
+
+  .about-card {
+    background: rgba(255,255,255,0.03);
+    border: 0.5px solid rgba(201,168,76,0.15);
+    border-radius: 16px;
+    padding: 1.25rem;
+    transition: border-color 0.3s, background 0.3s;
+  }
+
+  .about-card:hover {
+    border-color: rgba(201,168,76,0.35);
+    background: rgba(201,168,76,0.04);
+  }
+
+  .about-card-icon {
+    font-size: 22px;
+    margin-bottom: 0.6rem;
+  }
+
+  .about-card-title {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .about-card-text {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* ── KART BİLGİSİ ── */
+  .card-visual {
+    margin: 3rem 0;
+    perspective: 1000px;
+  }
+
+  .mattop-card {
+    background: linear-gradient(135deg, var(--navy-mid) 0%, var(--navy-light) 100%);
+    border: 0.5px solid rgba(201,168,76,0.3);
+    border-radius: 20px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transform: rotateX(4deg) rotateY(-4deg);
+    transition: transform 0.4s ease;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+  }
+
+  .mattop-card:hover {
+    transform: rotateX(0deg) rotateY(0deg);
+  }
+
+  .mattop-card::before {
+    content: 'M';
+    position: absolute;
+    right: -20px;
+    top: -30px;
+    font-family: 'Playfair Display', serif;
+    font-size: 180px;
+    font-weight: 700;
+    color: rgba(201,168,76,0.05);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2.5rem;
+  }
+
+  .card-logo {
+    font-family: 'Raleway', -apple-system, sans-serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+  }
+
+  .card-logo span {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    margin-top: 2px;
+  }
+
+  .card-chip {
+    width: 36px;
+    height: 28px;
+    border: 1px solid rgba(201,168,76,0.4);
+    border-radius: 5px;
+    background: linear-gradient(135deg, rgba(201,168,76,0.15), transparent);
+  }
+
+  .card-name {
+    font-family: 'Raleway', -apple-system, sans-serif;
+    font-size: 1.3rem;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+
+  .card-dept {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 1.5rem;
+  }
+
+  .card-valid {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
+
+  .card-valid strong {
+    display: block;
+    font-size: 13px;
+    color: var(--cream);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .card-qr-box {
+    width: 44px;
+    height: 44px;
+    background: rgba(245,240,232,0.08);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-qr-box svg { width: 28px; height: 28px; opacity: 0.6; }
+
+  /* ── İNDİRİM YERLERİ ── */
+  .discount-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 2rem;
+  }
+
+  .discount-item {
+    background: rgba(255,255,255,0.02);
+    border: 0.5px solid rgba(245,240,232,0.08);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: default;
+  }
+
+  .discount-item:hover {
+    border-color: rgba(201,168,76,0.25);
+    transform: translateX(4px);
+  }
+
+  .discount-emoji {
+    font-size: 28px;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    background: rgba(201,168,76,0.08);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .discount-info { flex: 1; }
+
+  .discount-name {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+
+  .discount-addr {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .discount-rate {
+    font-family: 'Raleway', -apple-system, sans-serif;
+    font-size: 1.6rem;
+    font-weight: 300;
+    color: var(--gold-light);
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .discount-rate span {
+    display: block;
+    font-family: 'Nunito', sans-serif;
+    font-size: 9px;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  /* ── NASIL KULLANILIR ── */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 2rem;
+    position: relative;
+  }
+
+  .steps::before {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 24px;
+    bottom: 24px;
+    width: 1px;
+    background: rgba(201,168,76,0.15);
+  }
+
+  .step {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+    padding: 1rem 0;
+  }
+
+  .step-num {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 0.5px solid rgba(201,168,76,0.35);
+    background: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    color: var(--gold);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-text { padding-top: 8px; }
+
+  .step-title {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 3px;
+  }
+
+  .step-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 3rem 0 2rem;
+    border-top: 0.5px solid rgba(245,240,232,0.08);
+    text-align: center;
+  }
+
+  .footer-logo {
+    font-family: 'Raleway', -apple-system, sans-serif;
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  .footer-sub {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+
+  .footer-links a {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-decoration: none;
+    letter-spacing: 0.08em;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--gold); }
+
+  .footer-copy {
+    font-size: 11px;
+    color: rgba(245,240,232,0.25);
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  @keyframes scanLine {
+    0%   { left: -100%; }
+    100% { left: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="geo-lines" viewBox="0 0 480 900" preserveAspectRatio="xMidYMid slice">
+  <line x1="0" y1="200" x2="480" y2="400" stroke="white" stroke-width="0.5"/>
+  <line x1="0" y1="500" x2="480" y2="700" stroke="white" stroke-width="0.5"/>
+  <circle cx="400" cy="150" r="120" stroke="white" stroke-width="0.5" fill="none"/>
+  <circle cx="80" cy="720" r="80" stroke="white" stroke-width="0.5" fill="none"/>
+  <polygon points="240,50 320,180 160,180" stroke="white" stroke-width="0.5" fill="none"/>
+</svg>
+
+<!-- HERO -->
+<div class="container">
+  <section class="hero">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      Ankara Üniversitesi
+    </div>
+
+    <h1 class="hero-title" style="opacity: 0; animation: fadeUp 0.9s ease 0.3s forwards;">
+      MAT
+      <span class="hero-title-accent">TOP</span>
+    </h1>
+    <p class="hero-subtitle">Matematik Topluluğu — Üye Kartı</p>
+
+    <div class="hero-divider"></div>
+
+    <p class="hero-desc">
+      MATTOP üye kartınla Ankara'daki onlarca anlaşmalı işletmede özel indirimlerden yararlan.
+    </p>
+
+    <div class="hero-stats" style="margin-top: 2rem;">
+      <div>
+        <span class="stat-num">20+</span>
+        <p class="stat-label">Anlaşmalı yer</p>
+      </div>
+      <div>
+        <span class="stat-num">%30</span>
+        <p class="stat-label">İndirime kadar</p>
+      </div>
+      <div>
+        <span class="stat-num">2025</span>
+        <p class="stat-label">Geçerlilik</p>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <span class="scroll-line"></span>
+      Aşağı kaydır
+    </div>
+  </section>
+
+  <!-- HAKKIMIZDA -->
+  <section>
+    <p class="section-tag reveal">Topluluk</p>
+    <h2 class="section-title reveal reveal-delay-1">Biz Kimiz?</h2>
+    <p class="section-body reveal reveal-delay-2">
+      MATTOP, Ankara Üniversitesi Matematik Bölümü öğrencilerinin kurduğu aktif bir öğrenci topluluğudur.
+      Akademik etkinlikler, sosyal buluşmalar ve üye ayrıcalıkları ile matematiği yaşatıyoruz.
+    </p>
+
+    <div class="about-grid" style="margin-top: 2rem;">
+      <div class="about-card reveal reveal-delay-1">
+        <div class="about-card-icon">🎓</div>
+        <p class="about-card-title">Akademik</p>
+        <p class="about-card-text">Seminerler, çalışma grupları, yarışmalar</p>
+      </div>
+      <div class="about-card reveal reveal-delay-2">
+        <div class="about-card-icon">🤝</div>
+        <p class="about-card-title">Sosyal</p>
+        <p class="about-card-text">Etkinlikler, geziler, buluşmalar</p>
+      </div>
+      <div class="about-card reveal reveal-delay-3">
+        <div class="about-card-icon">🏷️</div>
+        <p class="about-card-title">Ayrıcalık</p>
+        <p class="about-card-text">Üyelere özel indirimler</p>
+      </div>
+      <div class="about-card reveal reveal-delay-4">
+        <div class="about-card-icon">📐</div>
+        <p class="about-card-title">Bilim</p>
+        <p class="about-card-text">Araştırma, yayın, proje desteği</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- KART GÖRSELI -->
+  <section>
+    <p class="section-tag reveal">Üye Kartı</p>
+    <h2 class="section-title reveal reveal-delay-1">MATTOP Kartın</h2>
+    <p class="section-body reveal reveal-delay-2">
+      Kartının üzerindeki QR kodu işletmeye göster, indirimini al.
+    </p>
+
+    <div class="card-visual reveal reveal-delay-2">
+      <div class="mattop-card">
+        <div class="card-top">
+          <div class="card-logo">
+            MATTOP
+            <span>Matematik Topluluğu</span>
+          </div>
+          <div class="card-chip"></div>
+        </div>
+
+        <div class="card-name">Adı Soyadı</div>
+        <div class="card-dept">Matematik Bölümü · Ankara Üniversitesi</div>
+
+        <div class="card-bottom">
+          <div class="card-valid">
+            Geçerlilik
+            <strong>2025 – 2026</strong>
+          </div>
+          <div class="card-qr-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+              <rect x="5" y="5" width="3" height="3" fill="currentColor"/>
+              <rect x="16" y="5" width="3" height="3" fill="currentColor"/>
+              <rect x="5" y="16" width="3" height="3" fill="currentColor"/>
+              <line x1="14" y1="14" x2="14" y2="14.01"/>
+              <line x1="17" y1="14" x2="17" y2="14.01"/>
+              <line x1="20" y1="14" x2="20" y2="14.01"/>
+              <line x1="14" y1="17" x2="14" y2="17.01"/>
+              <line x1="17" y1="17" x2="20" y2="17"/>
+              <line x1="20" y1="17" x2="20" y2="20"/>
+              <line x1="17" y1="20" x2="20" y2="20"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- İNDİRİM YERLERİ -->
+  <section>
+    <p class="section-tag reveal">Ayrıcalıklar</p>
+    <h2 class="section-title reveal reveal-delay-1">Anlaşmalı İşletmeler</h2>
+    <p class="section-body reveal reveal-delay-2">
+      Kartını göster, indirimini al. Güncel liste aşağıda.
+    </p>
+
+    <div class="discount-list">
+
+      <div class="discount-item reveal reveal-delay-1">
+        <div class="discount-emoji">☕</div>
+        <div class="discount-info">
+          <p class="discount-name">Kafe Adı</p>
+          <p class="discount-addr">Cebeci / Ankara</p>
+        </div>
+        <div class="discount-rate">%15<span>indirim</span></div>
+      </div>
+
+      <div class="discount-item reveal reveal-delay-2">
+        <div class="discount-emoji">📚</div>
+        <div class="discount-info">
+          <p class="discount-name">Kitabevi Adı</p>
+          <p class="discount-addr">Ulus / Ankara</p>
+        </div>
+        <div class="discount-rate">%20<span>indirim</span></div>
+      </div>
+
+      <div class="discount-item reveal reveal-delay-3">
+        <div class="discount-emoji">🍕</div>
+        <div class="discount-info">
+          <p class="discount-name">Restoran Adı</p>
+          <p class="discount-addr">Dikimevi / Ankara</p>
+        </div>
+        <div class="discount-rate">%10<span>indirim</span></div>
+      </div>
+
+      <div class="discount-item reveal reveal-delay-4">
+        <div class="discount-emoji">🎨</div>
+        <div class="discount-info">
+          <p class="discount-name">Kırtasiye Adı</p>
+          <p class="discount-addr">Beşevler / Ankara</p>
+        </div>
+        <div class="discount-rate">%25<span>indirim</span></div>
+      </div>
+
+      <div class="discount-item reveal">
+        <div class="discount-emoji">💻</div>
+        <div class="discount-info">
+          <p class="discount-name">Teknoloji Mağazası</p>
+          <p class="discount-addr">Kızılay / Ankara</p>
+        </div>
+        <div class="discount-rate">%12<span>indirim</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- NASIL KULLANILIR -->
+  <section>
+    <p class="section-tag reveal">Kullanım</p>
+    <h2 class="section-title reveal reveal-delay-1">Nasıl Kullanılır?</h2>
+
+    <div class="steps">
+      <div class="step reveal reveal-delay-1">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <p class="step-title">Kartını al</p>
+          <p class="step-desc">MATTOP üyeliğini tamamla, fiziksel kartını teslim al.</p>
+        </div>
+      </div>
+      <div class="step reveal reveal-delay-2">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <p class="step-title">İşletmeye git</p>
+          <p class="step-desc">Listedeki anlaşmalı işletmelerden birine git.</p>
+        </div>
+      </div>
+      <div class="step reveal reveal-delay-3">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <p class="step-title">QR'ı okut</p>
+          <p class="step-desc">Kasada kartının üzerindeki QR kodu okut.</p>
+        </div>
+      </div>
+      <div class="step reveal reveal-delay-4">
+        <div class="step-num">4</div>
+        <div class="step-text">
+          <p class="step-title">İndirimini al</p>
+          <p class="step-desc">Otomatik olarak indiriminiz uygulanır, ödeme yap.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <p class="footer-logo">MATTOP</p>
+    <p class="footer-sub">Ankara Üniversitesi Matematik Topluluğu</p>
+    <div class="footer-links">
+      <a href="#">Instagram</a>
+      <a href="#">İletişim</a>
+      <a href="#">Üyelik</a>
+    </div>
+    <p class="footer-copy">© 2025 MATTOP — Tüm hakları saklıdır.</p>
+  </div>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
